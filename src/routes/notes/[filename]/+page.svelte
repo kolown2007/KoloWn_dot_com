@@ -4,7 +4,12 @@
   import { marked } from 'marked';
 
   let { data }: { data: PageData } = $props();
-  const file = data.file;
+  const file = $derived(data.file);
+  let notesOpen = $state(false);
+  let search = $state('');
+  const filteredNotes = $derived(
+    data.notes.filter((note) => note.title.toLowerCase().includes(search.trim().toLowerCase()))
+  );
 
   const isMarkdown = $derived(file?.name?.endsWith('.md') || file?.name?.endsWith('.markdown'));
   const frontmatter = $derived(file?.frontmatter ?? {});
@@ -44,7 +49,55 @@
   {@html `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`}
 </svelte:head>
 
-<article class="mx-auto max-w-[900px] p-4 text-white">
+<div class="mx-auto flex max-w-[1200px] flex-col gap-6 p-4 font-mono lg:flex-row">
+  <aside class="shrink-0 lg:sticky lg:top-4 lg:w-56 lg:self-start">
+    <nav aria-label="Notes">
+      <a href="/notes" class="hidden text-sm font-bold uppercase tracking-[0.2em] text-red-400 hover:text-red-200 lg:block">
+        Notes
+      </a>
+      <button
+        type="button"
+        aria-expanded={notesOpen}
+        aria-controls="notes-navigation"
+        onclick={() => (notesOpen = !notesOpen)}
+        class="flex w-full items-center justify-between text-sm font-bold uppercase tracking-[0.2em] text-red-400 hover:text-red-200 lg:hidden"
+      >
+        <span>Notes</span>
+        <span class="text-xs">{notesOpen ? 'Hide' : 'Show'}</span>
+      </button>
+      <div id="notes-navigation" class:hidden={!notesOpen} class="lg:block">
+        <a href="/notes" class="mt-3 inline-block text-xs text-red-400 hover:text-red-200 lg:hidden">All notes</a>
+        <label for="notes-search" class="sr-only">Search notes</label>
+        <input
+          id="notes-search"
+          type="search"
+          bind:value={search}
+          placeholder="Search notes"
+          class="mt-3 w-full rounded border border-neutral-700 bg-transparent px-3 py-2 text-sm text-neutral-200 placeholder:text-neutral-500 focus:border-red-400 focus:outline-none"
+        />
+        {#if filteredNotes.length}
+          <ul class="mt-3 max-h-48 space-y-1 overflow-y-auto lg:max-h-[calc(100vh-10rem)]">
+            {#each filteredNotes as note}
+              <li>
+                <a
+                  href={note.url}
+                  aria-current={note.name === file.name ? 'page' : undefined}
+                  onclick={() => (notesOpen = false)}
+                  class={`block break-words border-l-2 py-2 pl-3 text-sm transition-colors ${note.name === file.name ? 'border-red-400 text-red-200' : 'border-transparent text-neutral-400 hover:text-red-300'}`}
+                >
+                  {note.title}
+                </a>
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p class="mt-3 text-sm text-neutral-400">{data.notes.length ? 'No matching notes.' : 'No notes found.'}</p>
+        {/if}
+      </div>
+    </nav>
+  </aside>
+
+<article class="min-w-0 max-w-[900px] flex-1 text-white">
   {#if file.type === 'file'}
     <header class="mb-8 border-b border-neutral-800 pb-6">
       <p class="mb-2 text-xs uppercase tracking-[0.2em] text-orange-400">Note</p>
@@ -79,6 +132,7 @@
     <p>This is a directory. Please select a note.</p>
   {/if}
 </article>
+</div>
 
 <style>
   :global(.prose) {

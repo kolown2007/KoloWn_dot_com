@@ -1,8 +1,8 @@
 <script lang="ts">
     import type { PageData } from './$types';
     import * as Card from "$lib/components/ui/card";
+    import { page } from '$app/state';
     export let data: PageData;
-    console.log('Page data received:', data);
 </script>
 
 <svelte:head>
@@ -12,17 +12,20 @@
     <meta property="og:title" content="KoloWn Archive Page">
     <meta property="og:description" content="This is a site that archives the works and art practice of KoloWn. You can view the past works here.">
     <meta property="og:image" content="https://archive.kolown.net/wp-content/uploads/2024/02/p1sonet-1.png">
-    <meta property="og:url" content="URL_TO_PAGE">
-    <meta name="twitter:card" content="https://kolown.com">
+    <meta property="og:url" content={page.url.origin + page.url.pathname}>
+    <link rel="canonical" href={page.url.origin + page.url.pathname}>
+    <meta name="twitter:card" content="summary_large_image">
 </svelte:head>
 
-<main class="font-mono mx-auto px-4 py-5 text-white text-lg leading-relaxed bg-black">
-  <!-- Debug display -->
-  <div class="mb-4 hidden">
-    <pre class="text-xs">{JSON.stringify(data, null, 2)}</pre>
-  </div>
+<main class="mx-auto max-w-6xl bg-black px-4 py-6 font-mono text-lg leading-relaxed text-white sm:px-6 lg:px-8">
+  <header class="mb-8">
+    <h1 class="text-2xl font-bold text-red-200 sm:text-3xl">KoloWn Archive</h1>
+    <p class="mt-3 max-w-3xl text-base text-neutral-300">
+      An archive of KoloWn's art practice across outdoor spaces, indoor spaces, and the internet.
+    </p>
+  </header>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {#if data.files && data.files.length > 0}
           {#each data.files as project}
               <Card.Root class="bg-neutral-900 overflow-hidden border-2 border-red-950 transition-all duration-300 hover:shadow-lg hover:shadow-teal-900/20">
@@ -53,7 +56,7 @@
           {/each}
       {:else}
           <div class="col-span-full text-center py-10">
-              <p>Loading projects...</p>
+              <p>{data.loadError ? 'Unable to load projects. Please try again later.' : 'No projects found.'}</p>
           </div>
       {/if}
   </div>

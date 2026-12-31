@@ -1,4 +1,4 @@
-import type { PageServerLoad } from './$types';
+import type { LayoutServerLoad } from './$types';
 import { GITHUB_TOKEN } from '$env/static/private';
 import { parse as parseYaml } from 'yaml';
 
@@ -32,7 +32,7 @@ function parseFrontmatter(content: string) {
   return {} as Record<string, any>;
 }
 
-export const load: PageServerLoad = async ({ fetch }) => {
+export const load: LayoutServerLoad = async ({ fetch }) => {
   const candidatePaths = ['notes', 'Notes'];
 
   for (const repoPath of candidatePaths) {
@@ -83,7 +83,9 @@ export const load: PageServerLoad = async ({ fetch }) => {
           })
       );
 
-      const validNotes = notes.filter(Boolean).sort((a: any, b: any) => a.title.localeCompare(b.title));
+      const validNotes = notes
+        .filter((note): note is NonNullable<typeof note> => note !== null)
+        .sort((a, b) => a.title.localeCompare(b.title));
 
       return {
         notes: validNotes

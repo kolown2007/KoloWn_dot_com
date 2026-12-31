@@ -1,18 +1,16 @@
 import { supabase } from "$lib/supabaseClient";
  
 export async function load() {
-  console.log('Fetching data from exhibitions table...');
-  
   const { data, error } = await supabase.from("homepage").select("*").order("order", { ascending: true });
   
   if (error) {
-    console.error('Error fetching exhibitions:', error);
+    console.error('Error fetching homepage projects:', error);
     return {
-      files: [] // Changed from exhibitions to files to match frontend
+      files: [],
+      loadError: true
     };
   }
   
-  // Transform exhibitions data to match frontend structure
   const transformedData = data?.map(item => ({
     title: item.title,
     featuredImage: item.img,
@@ -20,9 +18,8 @@ export async function load() {
     status: item.status
   })) || [];
 
-  console.log('Transformed data:', transformedData);
-
   return {
-    files: transformedData
+    files: transformedData,
+    loadError: false
   };
 }

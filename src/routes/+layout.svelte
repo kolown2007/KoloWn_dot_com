@@ -11,8 +11,16 @@
     import "../app.css";
     import { inject } from '@vercel/analytics'
      import { onNavigate } from '$app/navigation';
+    import { page } from '$app/state';
   /** @type {{children?: import('svelte').Snippet}} */
   let { children } = $props();
+
+const navigationLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/shows', label: 'Shows' },
+  { href: '/notes', label: 'Notes' },
+  { href: '/links', label: 'Links' }
+];
 
 inject();
 
@@ -32,13 +40,15 @@ onNavigate((navigation) => {
   </script>
 
   <header class="flex justify-center  w-full bg-black ">
-    <nav class="flex justify-center max-w-2xl items-center p-6 font-mono">
-      <a href="/" class="mx-2 text-red-700 transition-colors hover:text-red-400">Home</a>
-      <a href="/shows" class="mx-2 text-red-700 transition-colors hover:text-red-400">Shows</a>
-      <a href="/notes" class="mx-2 text-red-700 transition-colors hover:text-red-400">Notes</a>
-      <a href="https://kolown.net/" class="mx-2 text-red-700 transition-colors hover:text-red-400">App</a>
-      <!-- <a href="/shows" class="text-red-800 mx-2">Shows</a> -->
-      <!-- <a href="https://www.instagram.com/kolown/" class="text-red-800 mx-2">Instagram</a> -->
+    <nav aria-label="Main navigation" class="flex max-w-2xl items-center justify-center p-6 font-mono">
+      {#each navigationLinks as link}
+        {@const active = link.href === '/' ? page.url.pathname === '/' : page.url.pathname === link.href || page.url.pathname.startsWith(`${link.href}/`)}
+        <a
+          href={link.href}
+          aria-current={active ? 'page' : undefined}
+          class={`mx-2 border-b pb-1 transition-colors hover:text-red-100 ${active ? 'border-red-300 text-red-100' : 'border-transparent text-red-300'}`}
+        >{link.label}</a>
+      {/each}
     </nav>
   </header>
 

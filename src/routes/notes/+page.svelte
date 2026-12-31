@@ -29,7 +29,7 @@
         {#each notes as note}
           <a
             href={note.url}
-            class="group flex h-full flex-col rounded-lg border border-red-900/60 bg-neutral-900 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-700 hover:shadow-lg hover:shadow-red-950/40"
+            class="group flex h-full flex-col rounded-lg border border-red-900/60 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-700 hover:shadow-lg hover:shadow-red-950/40"
           >
             <div class="mb-3 flex items-center justify-between gap-3">
               <span class="text-xs uppercase tracking-[0.2em] text-red-500">Note</span>
