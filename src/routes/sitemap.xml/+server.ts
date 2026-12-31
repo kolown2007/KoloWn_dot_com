@@ -1,61 +1,41 @@
-import { supabase } from "$lib/supabaseClient";
+import { error } from '@sveltejs/kit';
 import { GITHUB_TOKEN } from '$env/static/private';
 import type { RequestHandler } from './$types';
 
-export const GET: RequestHandler = async ({ url }) => {
-    // 1. Fetch exhibition links from Supabase
-    const { data: exhibitions } = await supabase.from("homepage").select("link");
-    const exhibitionLinks = exhibitions?.map(item => item.link).filter(Boolean) || [];
-
-    // 2. Fetch all files from the GitHub "Projects" directory
-    let githubProjects: string[] = [];
-    try {
-        const githubResponse = await fetch('https://api.github.com/repos/kolown2007/Notes/contents/Projects', {
-            headers: {
-                'Authorization': `token ${GITHUB_TOKEN}`,
-                'User-Agent': 'SvelteKit-App'
-            }
-        });
-
-        if (githubResponse.ok) {
-            const githubFiles = await githubResponse.json();
-            githubProjects = Array.isArray(githubFiles) 
-                ? githubFiles
-                    .filter(file => file.name.toLowerCase().endsWith('.md') || file.name.toLowerCase().endsWith('.markdown'))
-                    .map(file => file.name.replace(/\.md$|\.markdown$/i, ''))
-                : [];
-        } else {
-            console.error(`Sitemap GitHub Error: ${githubResponse.status} ${githubResponse.statusText}`);
+export const GET: RequestHandler = async ({ url, fetch }) => {
+    const response = await fetch('https://api.github.com/repos/kolown2007/Notes/contents/Projects?ref=main', {
+        headers: {
+            Authorization: `token ${GITHUB_TOKEN}`,
+            Accept: 'application/vnd.github.v3+json',
+            'User-Agent': 'SvelteApp'
         }
-    } catch (err) {
-        console.error('Sitemap: Failed to fetch from GitHub', err);
+    });
+
+    if (!response.ok) {
+        console.error('Sitemap GitHub error:', response.status, response.statusText);
+        error(502, 'Unable to generate sitemap');
     }
 
-    // 3. Consolidate unique slugs from both sources
-    const uniqueSlugs = new Set([
-        ...exhibitionLinks.map(link => link.replace(/^\/?projects\//, '').replace(/^\//, '')),
-        ...githubProjects
-    ]);
+    const files = await response.json();
+    if (!Array.isArray(files)) {
+        console.error('Unexpected GitHub projects response');
+        error(502, 'Unable to generate sitemap');
+    }
+
+    const slugs = new Set<string>(
+        files
+            .filter(file => file.type === 'file' && typeof file.name === 'string' && /\.(md|markdown)$/i.test(file.name))
+            .map(file => file.name.replace(/\.(md|markdown)$/, '') || file.name)
+    );
 
     const sitemap = `<?xml version="1.0" encoding="UTF-8" ?>
-<urlset
-    xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-    xmlns:xhtml="http://www.w3.org/1999/xhtml"
-    xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0"
-    xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
-    xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
-    xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>${url.origin}/</loc>
-        <changefreq>daily</changefreq>
-        <priority>1.0</priority>
     </url>
-    ${Array.from(uniqueSlugs).map(slug => `
+    ${Array.from(slugs).map(slug => `
     <url>
         <loc>${url.origin}/projects/${encodeURIComponent(slug)}</loc>
-        <changefreq>weekly</changefreq>
-        <priority>0.7</priority>
     </url>`).join('')}
 </urlset>`.trim();
 

@@ -45,9 +45,7 @@
 </svelte:head>
 
 <article class="mx-auto max-w-[900px] p-4 text-white">
-  {#if file.error}
-    <div class="text-red-500">{file.error}</div>
-  {:else if file.type === 'file'}
+  {#if file.type === 'file'}
     <header class="mb-8 border-b border-neutral-800 pb-6">
       <p class="mb-2 text-xs uppercase tracking-[0.2em] text-orange-400">Note</p>
       <h1 class="text-3xl font-bold text-orange-300">{title}</h1>

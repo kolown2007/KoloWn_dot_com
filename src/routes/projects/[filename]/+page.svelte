@@ -36,9 +36,7 @@
 <article class="p-4 max-w-[900px] mx-auto">
     <h1 class="text-2xl font-bold mb-4 text-orange-800">{title}</h1>
     
-    {#if file.error}
-        <div class="text-red-500">{file.error}</div>
-    {:else if file.type === "file"}
+    {#if file.type === "file"}
         {#if isMarkdown}
             <div class="text-gray-300 leading-relaxed prose" itemprop="articleBody">
                 {@html renderedContent}
